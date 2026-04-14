@@ -117,7 +117,7 @@ router.get('/subdistricts/:districtId', authenticate, async (req, res) => {
 });
 
 // Get villages by subdistrict
-router.get('/villages/:subDistrictId', authenticate, async (req, res) => {
+router.get('/villages/subdistrict/:subDistrictId', authenticate, async (req, res) => {
   try {
     const subDistrictId = parseInt(req.params.subDistrictId);
     const cacheKey = `villages:${subDistrictId}`;
@@ -129,6 +129,9 @@ router.get('/villages/:subDistrictId', authenticate, async (req, res) => {
     }
     const villages = await prisma.village.findMany({
       where: { subDistrictId },
+      orderBy: {
+        name: 'asc',
+      },
     });
     if (redis) {
       await redis.set(cacheKey, JSON.stringify(villages), 'EX', 3600);
