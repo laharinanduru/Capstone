@@ -71,7 +71,15 @@ router.get('/districts/:stateId', authenticate, async (req, res) => {
       }
     }
     const districts = await prisma.district.findMany({
-      where: { stateId },
+      where: {
+        stateId,
+        subDistricts: {
+          some: {},
+        },
+      },
+      orderBy: {
+        name: 'asc',
+      },
     });
     if (redis) {
       await redis.set(cacheKey, JSON.stringify(districts), 'EX', 3600);
@@ -95,6 +103,9 @@ router.get('/subdistricts/:districtId', authenticate, async (req, res) => {
     }
     const subDistricts = await prisma.subDistrict.findMany({
       where: { districtId },
+      orderBy: {
+        name: 'asc',
+      },
     });
     if (redis) {
       await redis.set(cacheKey, JSON.stringify(subDistricts), 'EX', 3600);
