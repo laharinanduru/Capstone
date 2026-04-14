@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Country {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique
+  code   String  @unique
+  states State[]
+}
+
+model State {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  code      String    @unique
+  countryId Int
+  country   Country   @relation(fields: [countryId], references: [id])
+  districts District[]
+}
+
+model District {
+  id        Int       @id @default(autoincrement())
+  name      String
+  code      String @unique
+  stateId   Int
+  state     State     @relation(fields: [stateId], references: [id])
+  villages  Village[]
+  subDistricts SubDistrict[]
+}
+
+model SubDistrict {
+  id         Int       @id @default(autoincrement())
+  name       String
+  code       String    @unique
+  districtId Int
+  district   District  @relation(fields: [districtId], references: [id])
+  villages   Village[]
+}
+
+model Village {
+  id            Int          @id @default(autoincrement())
+  name          String
+  code          String       @unique
+
+  districtId    Int          // ✅ MUST EXIST
+  district      District     @relation(fields: [districtId], references: [id]) // ✅ MUST EXIST
+
+  subDistrictId Int
+  subDistrict   SubDistrict  @relation(fields: [subDistrictId], references: [id])
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
